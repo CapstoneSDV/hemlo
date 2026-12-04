@@ -1,0 +1,625 @@
+{
+  "verdict": "BLOCK",
+  "exit_code": 3,
+  "reasons": [
+    "9 finding(s) at risk 5 or above, worst: Shorter route from ble to brake"
+  ],
+  "sources": {
+    "before": [
+      "scenario_runs\\00_demo_showcase\\before.arxml"
+    ],
+    "updated": [
+      "scenario_runs\\00_demo_showcase\\after.arxml"
+    ]
+  },
+  "summary": {
+    "verdict": "BLOCK",
+    "exit_code": 3,
+    "before": {
+      "components": 10,
+      "connections": 7,
+      "pdus": 6,
+      "secoc_profiles": 2,
+      "synthetic_secoc": 0,
+      "entry_points": 2,
+      "critical_nodes": 4,
+      "attack_paths": 4
+    },
+    "updated": {
+      "components": 10,
+      "connections": 10,
+      "pdus": 8,
+      "secoc_profiles": 1,
+      "synthetic_secoc": 0,
+      "entry_points": 2,
+      "critical_nodes": 4,
+      "attack_paths": 8
+    },
+    "structural": {
+      "nodes_added": 1,
+      "nodes_removed": 1,
+      "nodes_modified": 3,
+      "edges_added": 3,
+      "edges_removed": 0,
+      "edges_modified": 4,
+      "newly_unprotected": 6,
+      "newly_bus_visible": 2,
+      "rehosted": 1,
+      "renamed_connectors": 0
+    },
+    "reachability": {
+      "before_paths": 4,
+      "updated_paths": 8,
+      "new_pairs": 2,
+      "new_paths": 0,
+      "shorter": 2,
+      "removed_pairs": 0
+    },
+    "findings": 15,
+    "gate": {
+      "verdict": "BLOCK",
+      "exit_code": 3,
+      "blocking": 9,
+      "flagged": 3,
+      "unanalysed": 0,
+      "downgraded": 0,
+      "informational": 3,
+      "accepted": 0
+    }
+  },
+  "secoc_changes": [
+    {
+      "pdu": "/Demo/Comm/iviToSteerIPdu",
+      "change": "removed",
+      "lost_protection": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "new-attack-path:/Demo/Swc/Root/ble->/Demo/Swc/Root/brake#2",
+      "category": "new-attack-path",
+      "subject": "/Demo/Swc/Root/ble->/Demo/Swc/Root/brake#2",
+      "title": "Shorter route from ble to brake",
+      "detail": "Already reachable in 3 hops, now reachable in 2. Fewer hops means fewer things that have to go wrong.",
+      "target": "/Demo/Swc/Root/brake",
+      "informational": false,
+      "risk": 5,
+      "risk_label": "critical",
+      "impact": "severe",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "brake is ASIL D -> severe impact",
+        "2 of 2 hops cross a bus unauthenticated (weakest: bleToDiag)"
+      ],
+      "route": [
+        "/Demo/Swc/Root/ble",
+        "/Demo/Swc/Root/diag",
+        "/Demo/Swc/Root/brake"
+      ],
+      "evidence": {
+        "path": [
+          "/Demo/Swc/Root/ble",
+          "/Demo/Swc/Root/diag",
+          "/Demo/Swc/Root/brake"
+        ],
+        "before_path": [
+          "/Demo/Swc/Root/ble",
+          "/Demo/Swc/Root/diag",
+          "/Demo/Swc/Root/gw",
+          "/Demo/Swc/Root/brake"
+        ],
+        "unprotected_hops": [
+          "/Demo/Swc/Root/bleToDiag#data",
+          "/Demo/Swc/Root/diagToBrake#request"
+        ]
+      }
+    },
+    {
+      "id": "new-attack-path:/Demo/Swc/Root/obd->/Demo/Swc/Root/brake#2",
+      "category": "new-attack-path",
+      "subject": "/Demo/Swc/Root/obd->/Demo/Swc/Root/brake#2",
+      "title": "Shorter route from obd to brake",
+      "detail": "Already reachable in 3 hops, now reachable in 2. Fewer hops means fewer things that have to go wrong.",
+      "target": "/Demo/Swc/Root/brake",
+      "informational": false,
+      "risk": 5,
+      "risk_label": "critical",
+      "impact": "severe",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "brake is ASIL D -> severe impact",
+        "2 of 2 hops cross a bus unauthenticated (weakest: obdToDiag)"
+      ],
+      "route": [
+        "/Demo/Swc/Root/obd",
+        "/Demo/Swc/Root/diag",
+        "/Demo/Swc/Root/brake"
+      ],
+      "evidence": {
+        "path": [
+          "/Demo/Swc/Root/obd",
+          "/Demo/Swc/Root/diag",
+          "/Demo/Swc/Root/brake"
+        ],
+        "before_path": [
+          "/Demo/Swc/Root/obd",
+          "/Demo/Swc/Root/diag",
+          "/Demo/Swc/Root/gw",
+          "/Demo/Swc/Root/brake"
+        ],
+        "unprotected_hops": [
+          "/Demo/Swc/Root/obdToDiag#data",
+          "/Demo/Swc/Root/diagToBrake#request"
+        ]
+      }
+    },
+    {
+      "id": "newly-reachable:/Demo/Swc/Root/ble->/Demo/Swc/Root/airbag",
+      "category": "newly-reachable",
+      "subject": "/Demo/Swc/Root/ble->/Demo/Swc/Root/airbag",
+      "title": "ble can now reach airbag",
+      "detail": "No path existed between these two in the before. Every connector on the new route may be individually reasonable; the chain is not.",
+      "target": "/Demo/Swc/Root/airbag",
+      "informational": false,
+      "risk": 5,
+      "risk_label": "critical",
+      "impact": "severe",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "airbag is ASIL D -> severe impact",
+        "2 of 3 hops cross a bus unauthenticated (weakest: bleToDiag)"
+      ],
+      "route": [
+        "/Demo/Swc/Root/ble",
+        "/Demo/Swc/Root/diag",
+        "/Demo/Swc/Root/gw",
+        "/Demo/Swc/Root/airbag"
+      ],
+      "evidence": {
+        "path": [
+          "/Demo/Swc/Root/ble",
+          "/Demo/Swc/Root/diag",
+          "/Demo/Swc/Root/gw",
+          "/Demo/Swc/Root/airbag"
+        ],
+        "hops": [
+          "/Demo/Swc/Root/ble -data-> /Demo/Swc/Root/diag",
+          "/Demo/Swc/Root/diag -data-> /Demo/Swc/Root/gw",
+          "/Demo/Swc/Root/gw -data-> /Demo/Swc/Root/airbag"
+        ],
+        "unprotected_hops": [
+          "/Demo/Swc/Root/bleToDiag#data",
+          "/Demo/Swc/Root/gwToAirbag#data"
+        ],
+        "bus_hops": [
+          "/Demo/Swc/Root/bleToDiag#data",
+          "/Demo/Swc/Root/gwToAirbag#data"
+        ],
+        "fully_protected": false
+      }
+    },
+    {
+      "id": "newly-reachable:/Demo/Swc/Root/obd->/Demo/Swc/Root/airbag",
+      "category": "newly-reachable",
+      "subject": "/Demo/Swc/Root/obd->/Demo/Swc/Root/airbag",
+      "title": "obd can now reach airbag",
+      "detail": "No path existed between these two in the before. Every connector on the new route may be individually reasonable; the chain is not.",
+      "target": "/Demo/Swc/Root/airbag",
+      "informational": false,
+      "risk": 5,
+      "risk_label": "critical",
+      "impact": "severe",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "airbag is ASIL D -> severe impact",
+        "2 of 3 hops cross a bus unauthenticated (weakest: obdToDiag)"
+      ],
+      "route": [
+        "/Demo/Swc/Root/obd",
+        "/Demo/Swc/Root/diag",
+        "/Demo/Swc/Root/gw",
+        "/Demo/Swc/Root/airbag"
+      ],
+      "evidence": {
+        "path": [
+          "/Demo/Swc/Root/obd",
+          "/Demo/Swc/Root/diag",
+          "/Demo/Swc/Root/gw",
+          "/Demo/Swc/Root/airbag"
+        ],
+        "hops": [
+          "/Demo/Swc/Root/obd -data-> /Demo/Swc/Root/diag",
+          "/Demo/Swc/Root/diag -data-> /Demo/Swc/Root/gw",
+          "/Demo/Swc/Root/gw -data-> /Demo/Swc/Root/airbag"
+        ],
+        "unprotected_hops": [
+          "/Demo/Swc/Root/obdToDiag#data",
+          "/Demo/Swc/Root/gwToAirbag#data"
+        ],
+        "bus_hops": [
+          "/Demo/Swc/Root/obdToDiag#data",
+          "/Demo/Swc/Root/gwToAirbag#data"
+        ],
+        "fully_protected": false
+      }
+    },
+    {
+      "id": "secoc-removed:/Demo/Swc/Root/iviToSteer#data",
+      "category": "secoc-removed",
+      "subject": "/Demo/Swc/Root/iviToSteer#data",
+      "title": "SecOC removed from ivi -> steer",
+      "detail": "This hop crossed a bus with SecOC in the before and no longer does. Any device on the bus can now forge it.",
+      "target": null,
+      "informational": false,
+      "risk": 5,
+      "risk_label": "critical",
+      "impact": "severe",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "this hop lies on a route to steer, so it inherits that target's severe impact",
+        "unauthenticated bus traffic: forging a frame needs bus access and commodity hardware, no keys"
+      ],
+      "route": null,
+      "evidence": {
+        "connector": "/Demo/Swc/Root/iviToSteer",
+        "influence": "data",
+        "source": "/Demo/Swc/Root/ivi",
+        "target": "/Demo/Swc/Root/steer",
+        "unprotected_pdus": [
+          "/Demo/Comm/iviToSteerIPdu"
+        ],
+        "changed_fields": [
+          "authenticated: True -> False",
+          "secoc_source: 'secured-i-pdu' -> 'absent'",
+          "unprotected_pdus: () -> ('/Demo/Comm/iviToSteerIPdu',)"
+        ]
+      }
+    },
+    {
+      "id": "unprotected-new-hop:/Demo/Swc/Root/bleToDiag#data",
+      "category": "unprotected-new-hop",
+      "subject": "/Demo/Swc/Root/bleToDiag#data",
+      "title": "Unauthenticated bus traffic on bleToDiag",
+      "detail": "This hop is newly applicable for SecOC and arrived without it, so it is on a wire with nothing authenticating it.",
+      "target": null,
+      "informational": false,
+      "risk": 5,
+      "risk_label": "critical",
+      "impact": "severe",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "this hop lies on a route to airbag, so it inherits that target's severe impact",
+        "unauthenticated bus traffic: forging a frame needs bus access and commodity hardware, no keys"
+      ],
+      "route": null,
+      "evidence": {
+        "connector": "/Demo/Swc/Root/bleToDiag",
+        "influence": "data",
+        "source": "/Demo/Swc/Root/ble",
+        "target": "/Demo/Swc/Root/diag",
+        "unprotected_pdus": [
+          "/Demo/Comm/bleToDiagIPdu"
+        ],
+        "changed_fields": [
+          "cross_ecu: False -> True",
+          "bus_visible: False -> True",
+          "authenticated: None -> False",
+          "secoc_source: None -> 'absent'",
+          "pdus: () -> ('/Demo/Comm/bleToDiagIPdu',)",
+          "unprotected_pdus: () -> ('/Demo/Comm/bleToDiagIPdu',)"
+        ]
+      }
+    },
+    {
+      "id": "unprotected-new-hop:/Demo/Swc/Root/diagToBrake#request",
+      "category": "unprotected-new-hop",
+      "subject": "/Demo/Swc/Root/diagToBrake#request",
+      "title": "Unauthenticated bus traffic on diagToBrake",
+      "detail": "This hop is newly applicable for SecOC and arrived without it, so it is on a wire with nothing authenticating it.",
+      "target": null,
+      "informational": false,
+      "risk": 5,
+      "risk_label": "critical",
+      "impact": "severe",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "this hop lies on a route to brake, so it inherits that target's severe impact",
+        "unauthenticated bus traffic: forging a frame needs bus access and commodity hardware, no keys"
+      ],
+      "route": null,
+      "evidence": {
+        "connector": "/Demo/Swc/Root/diagToBrake",
+        "influence": "request",
+        "source": "/Demo/Swc/Root/diag",
+        "target": "/Demo/Swc/Root/brake",
+        "unprotected_pdus": [
+          "/Demo/Comm/diagToBrakeIPdu"
+        ],
+        "changed_fields": []
+      }
+    },
+    {
+      "id": "unprotected-new-hop:/Demo/Swc/Root/gwToAirbag#data",
+      "category": "unprotected-new-hop",
+      "subject": "/Demo/Swc/Root/gwToAirbag#data",
+      "title": "Unauthenticated bus traffic on gwToAirbag",
+      "detail": "This hop is newly applicable for SecOC and arrived without it, so it is on a wire with nothing authenticating it.",
+      "target": null,
+      "informational": false,
+      "risk": 5,
+      "risk_label": "critical",
+      "impact": "severe",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "this hop lies on a route to airbag, so it inherits that target's severe impact",
+        "unauthenticated bus traffic: forging a frame needs bus access and commodity hardware, no keys"
+      ],
+      "route": null,
+      "evidence": {
+        "connector": "/Demo/Swc/Root/gwToAirbag",
+        "influence": "data",
+        "source": "/Demo/Swc/Root/gw",
+        "target": "/Demo/Swc/Root/airbag",
+        "unprotected_pdus": [
+          "/Demo/Comm/gwToAirbagIPdu"
+        ],
+        "changed_fields": []
+      }
+    },
+    {
+      "id": "unprotected-new-hop:/Demo/Swc/Root/obdToDiag#data",
+      "category": "unprotected-new-hop",
+      "subject": "/Demo/Swc/Root/obdToDiag#data",
+      "title": "Unauthenticated bus traffic on obdToDiag",
+      "detail": "This hop is newly applicable for SecOC and arrived without it, so it is on a wire with nothing authenticating it.",
+      "target": null,
+      "informational": false,
+      "risk": 5,
+      "risk_label": "critical",
+      "impact": "severe",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "this hop lies on a route to airbag, so it inherits that target's severe impact",
+        "unauthenticated bus traffic: forging a frame needs bus access and commodity hardware, no keys"
+      ],
+      "route": null,
+      "evidence": {
+        "connector": "/Demo/Swc/Root/obdToDiag",
+        "influence": "data",
+        "source": "/Demo/Swc/Root/obd",
+        "target": "/Demo/Swc/Root/diag",
+        "unprotected_pdus": [
+          "/Demo/Comm/obdToDiagIPdu"
+        ],
+        "changed_fields": [
+          "cross_ecu: False -> True",
+          "bus_visible: False -> True",
+          "authenticated: None -> False",
+          "secoc_source: None -> 'absent'",
+          "pdus: () -> ('/Demo/Comm/obdToDiagIPdu',)",
+          "unprotected_pdus: () -> ('/Demo/Comm/obdToDiagIPdu',)"
+        ]
+      }
+    },
+    {
+      "id": "newly-bus-visible:/Demo/Swc/Root/bleToDiag#data",
+      "category": "newly-bus-visible",
+      "subject": "/Demo/Swc/Root/bleToDiag#data",
+      "title": "bleToDiag moved from RTE-local to a bus",
+      "detail": "Data that never left the ECU in the before is now on a network. Whether or not it is authenticated, its exposure changed.",
+      "target": null,
+      "informational": false,
+      "risk": 3,
+      "risk_label": "medium",
+      "impact": "moderate",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "category newly-bus-visible carries a fixed moderate impact",
+        "unauthenticated bus traffic: forging a frame needs bus access and commodity hardware, no keys"
+      ],
+      "route": null,
+      "evidence": {
+        "connector": "/Demo/Swc/Root/bleToDiag",
+        "pdus": [
+          "/Demo/Comm/bleToDiagIPdu"
+        ],
+        "authenticated": false
+      }
+    },
+    {
+      "id": "newly-bus-visible:/Demo/Swc/Root/obdToDiag#data",
+      "category": "newly-bus-visible",
+      "subject": "/Demo/Swc/Root/obdToDiag#data",
+      "title": "obdToDiag moved from RTE-local to a bus",
+      "detail": "Data that never left the ECU in the before is now on a network. Whether or not it is authenticated, its exposure changed.",
+      "target": null,
+      "informational": false,
+      "risk": 3,
+      "risk_label": "medium",
+      "impact": "moderate",
+      "feasibility": "high",
+      "assumed": false,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "category newly-bus-visible carries a fixed moderate impact",
+        "unauthenticated bus traffic: forging a frame needs bus access and commodity hardware, no keys"
+      ],
+      "route": null,
+      "evidence": {
+        "connector": "/Demo/Swc/Root/obdToDiag",
+        "pdus": [
+          "/Demo/Comm/obdToDiagIPdu"
+        ],
+        "authenticated": false
+      }
+    },
+    {
+      "id": "unprotected-new-hop:/Demo/Swc/Root/diagToBrake#response",
+      "category": "unprotected-new-hop",
+      "subject": "/Demo/Swc/Root/diagToBrake#response",
+      "title": "Unauthenticated bus traffic on diagToBrake",
+      "detail": "This hop is newly applicable for SecOC and arrived without it, so it is on a wire with nothing authenticating it.",
+      "target": null,
+      "informational": false,
+      "risk": 3,
+      "risk_label": "medium",
+      "impact": "moderate",
+      "feasibility": "high",
+      "assumed": true,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "diag is not classified safety-critical",
+        "unauthenticated bus traffic: forging a frame needs bus access and commodity hardware, no keys"
+      ],
+      "route": null,
+      "evidence": {
+        "connector": "/Demo/Swc/Root/diagToBrake",
+        "influence": "response",
+        "source": "/Demo/Swc/Root/brake",
+        "target": "/Demo/Swc/Root/diag",
+        "unprotected_pdus": [
+          "/Demo/Comm/diagToBrakeIPdu"
+        ],
+        "changed_fields": []
+      }
+    },
+    {
+      "id": "component-added:/Demo/Swc/Root/monitor",
+      "category": "component-added",
+      "subject": "/Demo/Swc/Root/monitor",
+      "title": "New component monitor",
+      "detail": "",
+      "target": null,
+      "informational": true,
+      "risk": 1,
+      "risk_label": "informational",
+      "impact": "negligible",
+      "feasibility": "very-low",
+      "assumed": true,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "category component-added carries a fixed negligible impact",
+        "no bus exposure established for this finding"
+      ],
+      "route": null,
+      "evidence": {
+        "host": "GatewayEcu",
+        "type": "/Demo/Swc/HealthMonitor"
+      }
+    },
+    {
+      "id": "component-removed:/Demo/Swc/Root/legacyMod",
+      "category": "component-removed",
+      "subject": "/Demo/Swc/Root/legacyMod",
+      "title": "Component legacyMod removed",
+      "detail": "",
+      "target": null,
+      "informational": true,
+      "risk": 1,
+      "risk_label": "informational",
+      "impact": "negligible",
+      "feasibility": "very-low",
+      "assumed": true,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "category component-removed carries a fixed negligible impact",
+        "no bus exposure established for this finding"
+      ],
+      "route": null,
+      "evidence": {
+        "host": "InfotainmentEcu"
+      }
+    },
+    {
+      "id": "rehosted-component:/Demo/Swc/Root/diag",
+      "category": "rehosted-component",
+      "subject": "/Demo/Swc/Root/diag",
+      "title": "diag moved from InfotainmentEcu to GatewayEcu",
+      "detail": "Rehosting changes which connectors cross a bus, so it is worth checking even when no connector was touched.",
+      "target": null,
+      "informational": true,
+      "risk": 1,
+      "risk_label": "informational",
+      "impact": "moderate",
+      "feasibility": "very-low",
+      "assumed": true,
+      "scorer": "builtin-21434",
+      "rationale": [
+        "category rehosted-component carries a fixed moderate impact",
+        "no bus exposure established for this finding"
+      ],
+      "route": null,
+      "evidence": {
+        "before": "InfotainmentEcu",
+        "after": "GatewayEcu"
+      }
+    }
+  ],
+  "gate": {
+    "verdict": "BLOCK",
+    "exit_code": 3,
+    "blocking": 9,
+    "flagged": 3,
+    "unanalysed": 0,
+    "downgraded": 0,
+    "informational": 3,
+    "accepted": 0,
+    "accepted_ids": [],
+    "downgraded_ids": [],
+    "stale_acceptances": [],
+    "refused_acceptances": []
+  },
+  "roles": {
+    "before": {
+      "entry": [
+        "/Demo/Swc/Root/ble",
+        "/Demo/Swc/Root/obd"
+      ],
+      "critical": [
+        "/Demo/Swc/Root/airbag",
+        "/Demo/Swc/Root/brake",
+        "/Demo/Swc/Root/engine",
+        "/Demo/Swc/Root/steer"
+      ],
+      "heuristic_only": false,
+      "unmatched": [],
+      "gaps": []
+    },
+    "updated": {
+      "entry": [
+        "/Demo/Swc/Root/ble",
+        "/Demo/Swc/Root/obd"
+      ],
+      "critical": [
+        "/Demo/Swc/Root/airbag",
+        "/Demo/Swc/Root/brake",
+        "/Demo/Swc/Root/engine",
+        "/Demo/Swc/Root/steer"
+      ],
+      "heuristic_only": false,
+      "unmatched": [],
+      "gaps": []
+    }
+  },
+  "limitations": []
+}

@@ -1,0 +1,19 @@
+entry_points:
+  - node: /Demo/Swc/Root/ble
+    reason: "External Bluetooth Low Energy interface (InfotainmentEcu)"
+  - node: /Demo/Swc/Root/obd
+    reason: "Physical OBD-II diagnostic port"
+
+critical:
+  - node: /Demo/Swc/Root/brake
+    asil: D
+    reason: "ABS / Hydraulic braking actuator (ASIL-D)"
+  - node: /Demo/Swc/Root/steer
+    asil: D
+    reason: "Electric power steering actuator (ASIL-D)"
+  - node: /Demo/Swc/Root/engine
+    asil: D
+    reason: "Engine torque control (ASIL-D, protected by SecOC)"
+  - node: /Demo/Swc/Root/airbag
+    asil: D
+    reason: "Airbag deployment controller (ASIL-D, newly reachable in update)"
