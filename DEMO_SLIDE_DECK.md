@@ -65,20 +65,48 @@ AFTER (Changes in the OTA Update):
 
 ---
 
-## Slide 4: Stage 1 — AST Parsing & Canonical Path Indexing
-**Title**: Stage 1: Parsing Raw ARXML (`xmlutil.py` & `parser.py`)
+## Slide 4A: Stage 1 — Step-by-Step XML Parsing (`xmlutil.py` & `parser.py`)
+**Title**: Stage 1 (Part 1): How `after.arxml` Is Parsed Step-by-Step
 
 ### Slide Content
-* **Namespace Stripping**: Strips `xmlns="http://autosar.org/schema/r4.0"` so R3.x and R4.x files parse uniformly.
-* **$\mathcal{O}(1)$ Path Index (`model.index`)**: Maps every identifiable XML element by its `<SHORT-NAME>` path:
-  * `/Demo/Swc/Root/ble` $\to$ `<SW-COMPONENT-PROTOTYPE>`
-  * `/Demo/Comm/iviToEngineSecPdu` $\to$ `<SECURED-I-PDU>`
-* **Extracted Counts (`00_demo_showcase`)**:
-  * **Before**: 10 prototypes, 7 connectors, 6 PDUs, **2** SecOC profiles (`iviToEngineSecPdu`, `iviToSteerSecPdu`)
-  * **After**: 10 prototypes, 9 connectors, 7 PDUs, **1** SecOC profile (`iviToEngineSecPdu`)
+`parser.parse(["after.arxml"])` turns raw XML text into a structured Python `Model` in **3 steps**:
+
+1. **Step 1.1 — Namespace Stripping (`xmlutil.py`)**:
+   * Raw XML starts with `<AUTOSAR xmlns="http://autosar.org/schema/r4.0">`.
+   * `xmlutil.py` strips the `{http://autosar.org/schema/r4.0}` prefix from every tag so AUTOSAR R3.x and R4.x files parse identically.
+2. **Step 1.2 — Recursive DOM Walk $\to$ $\mathcal{O}(1)$ `model.index`**:
+   * Every XML tag with a `<SHORT-NAME>` is registered by its full slash-separated path (**103 indexed elements** in `after.arxml`):
+     ```text
+     <AR-PACKAGE><SHORT-NAME>Demo</SHORT-NAME>
+       <AR-PACKAGE><SHORT-NAME>Swc</SHORT-NAME>
+         <COMPOSITION-SW-COMPONENT-TYPE><SHORT-NAME>Root</SHORT-NAME>
+           <SW-COMPONENT-PROTOTYPE><SHORT-NAME>diag</SHORT-NAME>
+             ==> model.index["/Demo/Swc/Root/diag"] = <SW-COMPONENT-PROTOTYPE>
+     ```
+3. **Step 1.3 — Typed Extraction Into `Model` Dataclasses**:
+   * Walks `model.index` to populate `interfaces`, `component_types`, `prototypes`, `assembly_connectors`, `ecus`, `swc_to_ecu`, `system_signals`, `isignals`, and `pdus`.
 
 ### Speaker Notes
-> *"In Stage 1, `parser.py` strips AUTOSAR XML namespaces and builds an O(1) dictionary keyed by canonical paths. Notice how `before.arxml` has 2 SecOC profiles and `after.arxml` drops to 1, while connectors increase from 7 to 9."*
+> *"Let's trace Stage 1 on `00_demo_showcase/after.arxml`. First, `xmlutil.py` strips the AUTOSAR XML namespace. Second, `parser.py` walks the tree and builds an O(1) dictionary `model.index` with 103 entries—so looking up `/Demo/Swc/Root/diag` is instant. Third, it extracts typed dataclasses for every software, hardware, and network entity."*
+
+---
+
+## Slide 4B: Stage 1 — Extracted `00_demo_showcase` Entities
+**Title**: Stage 1 (Part 2): What `parser.parse()` Extracts from `00_demo_showcase`
+
+### Slide Content (Exact Parsed Values from `after.arxml`)
+| Extracted `Model` Table | Count (Before $\to$ After) | Exact Examples from `00_demo_showcase` |
+| :--- | :---: | :--- |
+| **`model.interfaces`** | 4 $\to$ 5 | `/Demo/If/MsgLink` (`SENDER-RECEIVER`), `/Demo/If/BrakeService` (`CLIENT-SERVER`) |
+| **`model.prototypes`** | 10 $\to$ 10 | `/Demo/Swc/Root/ble`, `diag`, `brake`, `steer`, `airbag`, `+monitor`, `-legacyMod` |
+| **`model.assembly_connectors`** | 7 $\to$ 9 | `/Demo/Swc/Root/diagToBrake`: `brake/diagToBrakeIn` $\leftrightarrow$ `diag/diagToBrakeOut`<br>`/Demo/Swc/Root/gwToAirbag`: `gw/gwToAirbagOut` $\to$ `airbag/gwToAirbagIn` |
+| **`model.ecus` & `swc_to_ecu`** | 4 ECUs | `InfotainmentEcu`, `GatewayEcu`, `PowertrainEcu`, `ChassisEcu`<br>`diag` host changes: `InfotainmentEcu` (Before) $\to$ **`GatewayEcu`** (After) |
+| **`model.system_signals` / `isignals`** | 4 $\to$ 7 | `bleToDiagSSig` $\to$ `bleToDiagISig`, `diagToBrakeCallSSig` $\to$ `diagToBrakeCallISig` |
+| **`model.pdus` (`I-SIGNAL-I-PDU`)** | 4 $\to$ 6 | `bleToDiagIPdu`, `diagToBrakeIPdu`, `gwToAirbagIPdu`, `iviToEngineIPdu`, `iviToSteerIPdu` |
+| **`model.pdus` (`SECURED-I-PDU`)** | **2 $\to$ 1** | **Before**: `iviToEngineSecPdu`, `iviToSteerSecPdu`<br>**After**: `iviToEngineSecPdu` only (`iviToSteerSecPdu` removed!) |
+
+### Speaker Notes
+> *"This table shows the exact output of Stage 1 on our demo. Notice that Stage 1 already surfaces the raw facts: `diag` moved to `GatewayEcu`, `BrakeService` is a Client-Server interface, two new connectors appeared (`diagToBrake` and `gwToAirbag`), and `SECURED-I-PDU` count dropped from 2 to 1. Stage 2 now turns these disconnected tables into an influence graph."*
 
 ---
 
