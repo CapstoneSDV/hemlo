@@ -233,3 +233,67 @@ Every edge receives `authenticated ∈ {None, False, True}` by tracing `Port -> 
   1. **Prototype-keyed MultiDiGraph** with 2-edge Client-Server semantics.
   2. **3-valued SecOC** (`None` / `False` / `True`) prevents local-to-bus blind spots.
   3. **Explainable ISO/SAE 21434 Release Gate** catches regressions in milliseconds before C code is compiled.
+
+
+---
+
+## Reference Appendix: Complete Stage-by-Stage Technical Parse (`00_demo_showcase`)
+
+Use the exact tables below to extract raw paths, counts, edge states, and finding details directly into your presentation slides.
+
+### Input Files
+* **Baseline**: `scenario_runs/00_demo_showcase/before.arxml`
+* **Proposed Update**: `scenario_runs/00_demo_showcase/after.arxml`
+* **Threat Roles**: `scenario_runs/00_demo_showcase/roles.yaml`
+  * **Entry Points ($S$)**: `/Demo/Swc/Root/ble`, `/Demo/Swc/Root/obd`
+  * **Critical Targets ($T$, all ASIL-D)**: `/Demo/Swc/Root/brake`, `/Demo/Swc/Root/steer`, `/Demo/Swc/Root/engine`, `/Demo/Swc/Root/airbag`
+
+### Stage 1: AST Parsing & Canonical Path Indexing (`xmlutil.py`, `parser.py`)
+1. **Namespace Stripping**: Strips `xmlns="http://autosar.org/schema/r4.0"` from every XML tag.
+2. **Recursive DOM Walk $\to$ `model.index`**:
+   * `before.arxml`: **85** indexed XML elements
+   * `after.arxml`: **103** indexed XML elements
+3. **Extracted Entities**:
+   * **Interfaces (`model.interfaces`)**: 4 in Before (`MsgLink`, `SteerCmd`, `EngineCmd`, `BrakeCmd`) $\to$ 5 in After (+ `/Demo/If/BrakeService` `CLIENT-SERVER`, operation `ApplyEmergencyBrake`)
+   * **Component Prototypes (`model.prototypes`)**: 10 in Before, 10 in After (`-legacyMod`, `+monitor`)
+   * **Physical ECUs (`model.ecus`) & `swc_to_ecu`**: 4 ECUs (`InfotainmentEcu`, `GatewayEcu`, `PowertrainEcu`, `ChassisEcu`); `diag` moves `InfotainmentEcu` $\to$ `GatewayEcu`
+   * **Assembly Connectors (`model.assembly_connectors`)**: 7 in Before $\to$ 9 in After (`+diagToBrake`, `+gwToAirbag`)
+   * **PDUs (`model.pdus`)**:
+     * **Before (6)**: 4 `I-SIGNAL-I-PDU` + **2 `SECURED-I-PDU`** (`iviToEngineSecPdu`, `iviToSteerSecPdu`)
+     * **After (8)**: 7 `I-SIGNAL-I-PDU` + **1 `SECURED-I-PDU`** (`iviToEngineSecPdu` only; `iviToSteerSecPdu` removed)
+
+### Stage 2 & Stage 3: Multigraph & 3-Valued SecOC Edge Tables (`graph.py`, `secoc.py`)
+
+#### Before Graph ($G_{\text{before}}$: 10 nodes, 7 edges)
+| Edge (`source` $\to$ `target`) | Connector Key | `influence` | `cross_ecu` | `authenticated` | Carrying PDUs |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `ble` $\to$ `diag` | `bleToDiag#data` | `data` | `False` | `None` (`RTE_LOCAL`) | `[]` |
+| `ble` $\to$ `ivi` | `bleToIvi#data` | `data` | `False` | `None` (`RTE_LOCAL`) | `[]` |
+| `obd` $\to$ `diag` | `obdToDiag#data` | `data` | `False` | `None` (`RTE_LOCAL`) | `[]` |
+| `diag` $\to$ `gw` | `diagToGw#data` | `data` | `True` | `False` (`UNPROTECTED`) | `diagToGwIPdu` |
+| `gw` $\to$ `brake` | `gwToBrake#data` | `data` | `True` | `False` (`UNPROTECTED`) | `gwToBrakeIPdu` |
+| `ivi` $\to$ `engine` | `iviToEngine#data` | `data` | `True` | **`True` (`SECURED`)** | `iviToEngineIPdu` |
+| `ivi` $\to$ `steer` | `iviToSteer#data` | `data` | `True` | **`True` (`SECURED`)** | `iviToSteerIPdu` |
+
+#### After Graph ($G_{\text{after}}$: 10 nodes, 10 edges)
+| Edge (`source` $\to$ `target`) | Connector Key | `influence` | `cross_ecu` | `authenticated` | Carrying PDUs | Change vs. Before |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- |
+| `ble` $\to$ `ivi` | `bleToIvi#data` | `data` | `False` | `None` (`RTE_LOCAL`) | `[]` | Unchanged |
+| `ble` $\to$ `diag` | `bleToDiag#data` | `data` | **`True`** | **`False` (`UNPROTECTED`)** | `bleToDiagIPdu` | **`newly-bus-visible`** |
+| `obd` $\to$ `diag` | `obdToDiag#data` | `data` | **`True`** | **`False` (`UNPROTECTED`)** | `obdToDiagIPdu` | **`newly-bus-visible`** |
+| `diag` $\to$ `gw` | `diagToGw#data` | `data` | **`False`** | **`None` (`RTE_LOCAL`)** | `[]` | Moved onto `GatewayEcu` |
+| `gw` $\to$ `brake` | `gwToBrake#data` | `data` | `True` | `False` (`UNPROTECTED`) | `gwToBrakeIPdu` | Unchanged |
+| `gw` $\to$ `airbag` | `gwToAirbag#data` | `data` | `True` | **`False` (`UNPROTECTED`)** | `gwToAirbagIPdu` | **New edge** |
+| `diag` $\to$ `brake` | `diagToBrake#request` | **`request`** | `True` | **`False` (`UNPROTECTED`)** | `diagToBrakeIPdu` | **New Client-Server request** |
+| `brake` $\to$ `diag` | `diagToBrake#response` | **`response`** | `True` | **`False` (`UNPROTECTED`)** | `diagToBrakeIPdu` | **New Client-Server response** |
+| `ivi` $\to$ `engine` | `iviToEngine#data` | `data` | `True` | **`True` (`SECURED`)** | `iviToEngineIPdu` | Stays protected |
+| `ivi` $\to$ `steer` | `iviToSteer#data` | `data` | `True` | **`False` (`UNPROTECTED`)** | `iviToSteerIPdu` | **`secoc-removed`** |
+
+### Stage 4 & Stage 5: Diff, Reachability & Gate (`diff.py`, `reach.py`, `severity.py`, `gate.py`)
+* **Structural Diff**: `+1` node (`monitor`), `-1` node (`legacyMod`), `1` rehosted (`diag`), `+3` edges (`gwToAirbag#data`, `diagToBrake#request`, `diagToBrake#response`), `2` newly bus-visible (`bleToDiag`, `obdToDiag`), `1` SecOC removed (`iviToSteer`).
+* **Reachability**:
+  * `newly-reachable` (2): `ble -> diag -> gw -> airbag` (3 hops), `obd -> diag -> gw -> airbag` (3 hops)
+  * `new-attack-path` (2): `ble -> diag -> brake` (3 $\to$ 2 hops), `obd -> diag -> brake` (3 $\to$ 2 hops)
+  * Protected baseline: `ble -> ivi -> engine` (`fully_protected=True`)
+* **Findings (15 total)**: 9 Risk 5 (`BLOCK`), 3 Risk 3 (`FLAG`), 3 Risk 1 (`Informational`).
+* **Final Gate Verdict**: **`BLOCK`** (`exit_code = 3`). Omitting `--roles` with `--no-heuristics` triggers `not-analysed` $\to$ **`INCONCLUSIVE`** (`exit_code = 2`).
