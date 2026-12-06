@@ -1,24 +1,10 @@
-[ACTION: Start screen recording. Show the project root folder (graph_based_security_validation-main) in VS Code or your terminal.]
+[ACTION: Start screen recording. Open the project root folder (graph_based_security_validation-main) in VS Code or your terminal.]
 
-Hello everyone, and welcome to our live demonstration of ARXML SecDiff, an automated cybersecurity regression gate for Over-the-Air vehicle updates. Standard CAN buses have no built-in authentication, and traditional text diffs cannot tell if an ARXML update opens a multi-hop attack path to a safety-critical actuator. ARXML SecDiff solves this by converting before and after ARXML snapshots into a three-valued SecOC influence graph, detecting newly exposed attack routes, and issuing an ISO/SAE 21434 release verdict. Let us jump straight into our live demo scenario to see how every stage works.
+Hello everyone, and welcome to the live demo of ARXML SecDiff—our automated cybersecurity release gate for Over-the-Air AUTOSAR XML updates. Because standard CAN buses lack sender authentication and text diffs miss multi-hop attack paths, ARXML SecDiff builds a three-valued SecOC influence graph from before and after ARXML snapshots, detects newly exposed attack routes, and outputs an ISO/SAE 21434 verdict.
 
-[ACTION: Open the scenario_runs/00_demo_showcase/ folder in the file explorer.]
+[ACTION: Open scenario_runs/00_demo_showcase/ and briefly show roles.yaml, before.arxml, and after.arxml.]
 
-To make every part of this pipeline crystal clear, we created a minimal, self-contained demonstration scenario called zero-zero demo showcase. It contains ten software component prototypes distributed across four physical ECUs, and it is carefully designed so that one single execution exercises every major feature, edge case, and finding category in our entire codebase.
-
-[ACTION: Open scenario_runs/00_demo_showcase/roles.yaml.]
-
-Let us look at the architecture of this demo scenario before we trace the code. We have four physical ECUs: InfotainmentEcu, GatewayEcu, PowertrainEcu, and ChassisEcu. In the roles configuration file, roles.yaml, we define our threat boundaries according to ISO/SAE 21434 and ISO 26262. We declare two untrusted attacker entry points: BluetoothStack, abbreviated as ble, and ObdPort, abbreviated as obd. Both sit on InfotainmentEcu. We also declare four safety-critical ASIL-D targets: EngineCtrl on PowertrainEcu, plus BrakeCtrl, SteerCtrl, and AirbagCtrl on ChassisEcu. Along with those, we have HeadUnit, DiagAgent, and LegacyTuner on InfotainmentEcu, and CentralGateway on GatewayEcu.
-
-[ACTION: Open scenario_runs/00_demo_showcase/before.arxml and scroll briefly through Components, Connectors, Comm, and SW-MAPPINGS.]
-
-In the baseline release, before.arxml, the vehicle is mostly segmented or protected. Inside InfotainmentEcu, ble talks to HeadUnit, and both ble and obd talk to DiagAgent. Because all of those components live on the exact same physical ECU, those connections never touch a physical bus; they stay in local Run-Time Environment shared memory. Meanwhile, HeadUnit sends commands across the bus to EngineCtrl and SteerCtrl, but both of those cross-ECU links are protected by AUTOSAR Secure Onboard Communication, or SecOC, using SECURED-I-PDU wrappers. However, there is one baseline three-hop unprotected route from obd through DiagAgent and CentralGateway to BrakeCtrl. AirbagCtrl is completely disconnected, with zero incoming paths.
-
-[ACTION: Open scenario_runs/00_demo_showcase/after.arxml side-by-side with before.arxml.]
-
-Now, consider what changes in the proposed OTA update, after.arxml. Five things happen at the same time. First, DiagAgent is rehosted, meaning it is moved from InfotainmentEcu onto GatewayEcu. Second, a brand-new Client-Server connector called diagToBrake is added directly between DiagAgent and BrakeCtrl, without SecOC protection. Third, a new Sender-Receiver connector called gwToAirbag is added from CentralGateway to AirbagCtrl, also without SecOC. Fourth, the SECURED-I-PDU wrapper on the existing connection from HeadUnit to SteerCtrl is removed. Fifth, LegacyTuner is deleted and a new benign component called HealthMonitor is added on GatewayEcu, while the connection from HeadUnit to EngineCtrl keeps its SECURED-I-PDU wrapper intact.
-
-Let us now walk through how ARXML SecDiff processes before.arxml and after.arxml, stage by stage, from raw XML all the way to the final release-gate verdict.
+Here is our minimal ten-component, four-ECU demo scenario, zero-zero demo showcase. In roles.yaml, we mark BluetoothStack (ble) and ObdPort (obd) as untrusted entry points, and EngineCtrl, BrakeCtrl, SteerCtrl, and AirbagCtrl as ASIL-D targets. In before.arxml, intra-ECU links stay in local memory and EngineCtrl and SteerCtrl are protected by SecOC; in after.arxml, DiagAgent rehosts from InfotainmentEcu to GatewayEcu, SteerCtrl loses its SECURED-I-PDU, new unprotected connectors diagToBrake and gwToAirbag are added, and HealthMonitor replaces LegacyTuner. Let us now run through the five execution stages step by step.
 
 [ACTION: Open arxml_secdiff/parser.py and arxml_secdiff/xmlutil.py (or switch to Stage 1 in the Web GUI).]
 
